@@ -16,6 +16,9 @@ DESTINATION = Path("/output/entry.png")
 def main() -> None:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"bundled image missing: {SOURCE}")
+    header = SOURCE.read_bytes()[:3]
+    if header != b"\xff\xd8\xff":
+        raise ValueError(f"bundled image is not a JPEG: {header!r}")
     DESTINATION.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(SOURCE, DESTINATION)
     written = DESTINATION.stat().st_size
